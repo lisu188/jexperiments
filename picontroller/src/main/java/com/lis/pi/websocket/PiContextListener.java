@@ -3,10 +3,10 @@ package com.lis.pi.websocket;
 import org.apache.logging.log4j.LogManager;
 import org.apache.tomcat.websocket.server.WsContextListener;
 
-import javax.servlet.ServletContext;
-import javax.servlet.ServletContextEvent;
-import javax.websocket.DeploymentException;
-import javax.websocket.server.ServerContainer;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.ServletContextEvent;
+import jakarta.websocket.DeploymentException;
+import jakarta.websocket.server.ServerContainer;
 
 public class PiContextListener extends WsContextListener {
     private final ServletContext context;
@@ -30,7 +30,7 @@ public class PiContextListener extends WsContextListener {
             super.contextInitialized(event);
             final ServerContainer serverContainer = (ServerContainer) sce
                     .getServletContext().getAttribute(
-                            "javax.websocket.server.ServerContainer");
+                            "jakarta.websocket.server.ServerContainer");
             serverContainer.addEndpoint(new InfoEndpointConfig());
         } catch (DeploymentException e) {
             LogManager.getLogger(getClass()).error("Error", e);
