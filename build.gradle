@@ -591,7 +591,7 @@ project(':jneuro') {
     }
 
     dependencies {
-        implementation 'com.formdev:flatlaf:3.7.2'
+        implementation 'com.formdev:flatlaf:3.8'
         // Resolve one native platform only; Windows users run JNeuro through Linux/WSL.
         def tfVersion = '1.2.0'
         implementation "org.tensorflow:tensorflow-core-api:${tfVersion}"
