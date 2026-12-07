@@ -1,9 +1,9 @@
 package com.lis.pi.websocket;
 
-import javax.websocket.Decoder;
-import javax.websocket.Encoder;
-import javax.websocket.Extension;
-import javax.websocket.server.ServerEndpointConfig;
+import jakarta.websocket.Decoder;
+import jakarta.websocket.Encoder;
+import jakarta.websocket.Extension;
+import jakarta.websocket.server.ServerEndpointConfig;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -36,8 +36,7 @@ public class InfoEndpointConfig implements ServerEndpointConfig {
 
     @Override
     public List<Extension> getExtensions() {
-        // TODO Auto-generated method stub
-        return null;
+        return java.util.Collections.emptyList();
     }
 
     @Override
@@ -47,8 +46,7 @@ public class InfoEndpointConfig implements ServerEndpointConfig {
 
     @Override
     public List<String> getSubprotocols() {
-        // TODO Auto-generated method stub
-        return null;
+        return java.util.Collections.emptyList();
     }
 
     @Override

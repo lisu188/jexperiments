@@ -18,7 +18,7 @@ public class TomcatManager {
     TomcatManager() {
         this.tomcat = new Tomcat();
         tomcat.setPort(8080);
-        // Tomcat 9 creates the default HTTP connector lazily.
+        // Tomcat creates the default HTTP connector lazily.
         tomcat.getConnector();
         File base = new File(System.getProperty("java.io.tmpdir"));
         final Context rootCtx = new StandardContext();
@@ -46,7 +46,7 @@ public class TomcatManager {
         tomcat.getHost().addChild(rootCtx);
 
         Tomcat.addServlet(rootCtx, "Default", new DefaultServlet());
-        rootCtx.addServletMapping("/", "Default");
+        rootCtx.addServletMappingDecoded("/", "Default");
     }
 
     public static TomcatManager getInstance() {
