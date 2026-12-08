@@ -13,22 +13,22 @@ import org.openjdk.jcstress.infra.results.I_Result;
 @Outcome(expect = Expect.FORBIDDEN, desc = "Node must never have a missing or inconsistent parent.")
 @State
 public class MoveSnapshotStress {
-    private final Object tree;
+  private final Object tree;
 
-    public MoveSnapshotStress() {
-        tree = TreeReflection.newTree(0, 0);
-        TreeReflection.add(tree, 0, 1, 1);
-        TreeReflection.add(tree, 0, 2, 2);
-        TreeReflection.add(tree, 1, 3, 3);
-    }
+  public MoveSnapshotStress() {
+    tree = TreeReflection.newTree(0, 0);
+    TreeReflection.add(tree, 0, 1, 1);
+    TreeReflection.add(tree, 0, 2, 2);
+    TreeReflection.add(tree, 1, 3, 3);
+  }
 
-    @Actor
-    public void mover() {
-        TreeReflection.move(tree, 3, 2);
-    }
+  @Actor
+  public void mover() {
+    TreeReflection.move(tree, 3, 2);
+  }
 
-    @Actor
-    public void reader(I_Result result) {
-        result.r1 = TreeReflection.parentOf(tree, 3);
-    }
+  @Actor
+  public void reader(I_Result result) {
+    result.r1 = TreeReflection.parentOf(tree, 3);
+  }
 }

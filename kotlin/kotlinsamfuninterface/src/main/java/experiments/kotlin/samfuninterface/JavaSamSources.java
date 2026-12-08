@@ -1,18 +1,17 @@
 package experiments.kotlin.samfuninterface;
 
 public final class JavaSamSources {
-    private JavaSamSources() {
-    }
+  private JavaSamSources() {}
 
-    public static KotlinOperation javaLambda() {
-        return value -> value + 10;
-    }
+  public static KotlinOperation javaLambda() {
+    return value -> value + 10;
+  }
 
-    public static KotlinOperation javaMethodReference() {
-        return JavaSamSources::triple;
-    }
+  public static KotlinOperation javaMethodReference() {
+    return JavaSamSources::triple;
+  }
 
-    private static int triple(int value) {
-        return value * 3;
-    }
+  private static int triple(int value) {
+    return value * 3;
+  }
 }

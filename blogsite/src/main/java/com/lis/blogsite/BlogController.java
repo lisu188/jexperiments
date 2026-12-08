@@ -9,23 +9,25 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Controller
 public class BlogController {
-    private final BlogContentRepository repository;
+  private final BlogContentRepository repository;
 
-    public BlogController(BlogContentRepository repository) {
-        this.repository = repository;
-    }
+  public BlogController(BlogContentRepository repository) {
+    this.repository = repository;
+  }
 
-    @GetMapping("/")
-    public String index(Model model) {
-        model.addAttribute("posts", repository.findAll());
-        return "index";
-    }
+  @GetMapping("/")
+  public String index(Model model) {
+    model.addAttribute("posts", repository.findAll());
+    return "index";
+  }
 
-    @GetMapping("/posts/{slug}")
-    public String post(@PathVariable String slug, Model model) {
-        BlogPost post = repository.findBySlug(slug)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        model.addAttribute("post", post);
-        return "post";
-    }
+  @GetMapping("/posts/{slug}")
+  public String post(@PathVariable String slug, Model model) {
+    BlogPost post =
+        repository
+            .findBySlug(slug)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    model.addAttribute("post", post);
+    return "post";
+  }
 }

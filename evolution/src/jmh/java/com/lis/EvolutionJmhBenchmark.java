@@ -21,21 +21,21 @@ import org.openjdk.jmh.annotations.Warmup;
 @Fork(3)
 @State(Scope.Thread)
 public class EvolutionJmhBenchmark {
-    @Param({"64", "512", "4096"})
-    public int populationSize;
+  @Param({"64", "512", "4096"})
+  public int populationSize;
 
-    @Param({"16", "128"})
-    public int geneCount;
+  @Param({"16", "128"})
+  public int geneCount;
 
-    private Evolution evolution;
+  private Evolution evolution;
 
-    @Setup(Level.Iteration)
-    public void setup() {
-        evolution = EvolutionBenchmark.create(populationSize, geneCount, 12345);
-    }
+  @Setup(Level.Iteration)
+  public void setup() {
+    evolution = EvolutionBenchmark.create(populationSize, geneCount, 12345);
+  }
 
-    @Benchmark
-    public double evolveGeneration() {
-        return evolution.evolve().bestError();
-    }
+  @Benchmark
+  public double evolveGeneration() {
+    return evolution.evolve().bestError();
+  }
 }
