@@ -1,7 +1,6 @@
 package com.lis;
 
 import java.util.concurrent.TimeUnit;
-
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
@@ -23,40 +22,42 @@ import org.openjdk.jmh.annotations.Warmup;
 @Fork(2)
 @State(Scope.Thread)
 public class EvolutionParallelFitnessJmhBenchmark {
-    @Param({"1", "2", "4", "8"})
-    public int parallelism;
+  @Param({"1", "2", "4", "8"})
+  public int parallelism;
 
-    private Evolution evolution;
+  private Evolution evolution;
 
-    @Setup(Level.Iteration)
-    public void setup() {
-        EvolutionFitness expensive = (genome, offset, length) -> {
-            var sum = 0.0;
-            for (int repeat = 0; repeat < 128; repeat++) {
-                for (int gene = 0; gene < length; gene++) {
-                    var value = genome[offset + gene] - 0.5;
-                    sum = Math.fma(value, value, sum);
-                }
+  @Setup(Level.Iteration)
+  public void setup() {
+    EvolutionFitness expensive =
+        (genome, offset, length) -> {
+          var sum = 0.0;
+          for (int repeat = 0; repeat < 128; repeat++) {
+            for (int gene = 0; gene < length; gene++) {
+              var value = genome[offset + gene] - 0.5;
+              sum = Math.fma(value, value, sum);
             }
-            return sum;
+          }
+          return sum;
         };
-        evolution = new Evolution(
-                128,
-                expensive,
-                Evolution.Config.defaults()
-                        .withPopulationSize(512)
-                        .withFitnessParallelism(parallelism)
-                        .withTrackDiversity(false)
-                        .withSeed(1234));
-    }
+    evolution =
+        new Evolution(
+            128,
+            expensive,
+            Evolution.Config.defaults()
+                .withPopulationSize(512)
+                .withFitnessParallelism(parallelism)
+                .withTrackDiversity(false)
+                .withSeed(1234));
+  }
 
-    @TearDown(Level.Iteration)
-    public void tearDown() {
-        evolution.close();
-    }
+  @TearDown(Level.Iteration)
+  public void tearDown() {
+    evolution.close();
+  }
 
-    @Benchmark
-    public double evolveGeneration() {
-        return evolution.evolve().bestError();
-    }
+  @Benchmark
+  public double evolveGeneration() {
+    return evolution.evolve().bestError();
+  }
 }

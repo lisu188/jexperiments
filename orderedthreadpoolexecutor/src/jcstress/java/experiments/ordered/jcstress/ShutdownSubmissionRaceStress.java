@@ -15,46 +15,70 @@ import org.openjdk.jcstress.annotations.State;
 import org.openjdk.jcstress.infra.results.II_Result;
 
 @JCStressTest
-@Outcome(id = {"1, 1", "0, 1"}, expect = Expect.ACCEPTABLE)
+@Outcome(
+    id = {"1, 1", "0, 1"},
+    expect = Expect.ACCEPTABLE)
 @State
 public class ShutdownSubmissionRaceStress {
-    private final OrderedThreadPoolExecutor<Integer> executor =
-            new OrderedThreadPoolExecutor<>(new LinkedBlockingQueue<>(), new InlineExecutor());
+  private final OrderedThreadPoolExecutor<Integer> executor =
+      new OrderedThreadPoolExecutor<>(new LinkedBlockingQueue<>(), new InlineExecutor());
 
-    @Actor
-    public void submit(II_Result result) {
-        try {
-            executor.executeOrdered(() -> 1);
-            result.r1 = 1;
-        } catch (RejectedExecutionException expected) {
-            result.r1 = 0;
-        }
+  @Actor
+  public void submit(II_Result result) {
+    try {
+      executor.executeOrdered(() -> 1);
+      result.r1 = 1;
+    } catch (RejectedExecutionException expected) {
+      result.r1 = 0;
+    }
+  }
+
+  @Actor
+  public void shutdown(II_Result result) {
+    executor.shutdown();
+    result.r2 = executor.isShutdown() ? 1 : 0;
+  }
+
+  @Arbiter
+  public void cleanup() {
+    executor.close();
+  }
+
+  private static final class InlineExecutor extends AbstractExecutorService {
+    private volatile boolean shutdown;
+
+    @Override
+    public void shutdown() {
+      shutdown = true;
     }
 
-    @Actor
-    public void shutdown(II_Result result) {
-        executor.shutdown();
-        result.r2 = executor.isShutdown() ? 1 : 0;
+    @Override
+    public List<Runnable> shutdownNow() {
+      shutdown = true;
+      return List.of();
     }
 
-    @Arbiter
-    public void cleanup() {
-        executor.close();
+    @Override
+    public boolean isShutdown() {
+      return shutdown;
     }
 
-    private static final class InlineExecutor extends AbstractExecutorService {
-        private volatile boolean shutdown;
-
-        @Override public void shutdown() { shutdown = true; }
-        @Override public List<Runnable> shutdownNow() { shutdown = true; return List.of(); }
-        @Override public boolean isShutdown() { return shutdown; }
-        @Override public boolean isTerminated() { return shutdown; }
-        @Override public boolean awaitTermination(long timeout, TimeUnit unit) { return shutdown; }
-        @Override public void execute(Runnable command) {
-            if (shutdown) {
-                throw new RejectedExecutionException();
-            }
-            command.run();
-        }
+    @Override
+    public boolean isTerminated() {
+      return shutdown;
     }
+
+    @Override
+    public boolean awaitTermination(long timeout, TimeUnit unit) {
+      return shutdown;
+    }
+
+    @Override
+    public void execute(Runnable command) {
+      if (shutdown) {
+        throw new RejectedExecutionException();
+      }
+      command.run();
+    }
+  }
 }

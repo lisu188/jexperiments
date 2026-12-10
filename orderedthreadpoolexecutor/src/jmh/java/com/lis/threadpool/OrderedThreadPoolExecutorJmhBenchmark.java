@@ -32,72 +32,80 @@ import org.openjdk.jmh.annotations.Warmup;
 @Fork(3)
 @State(Scope.Benchmark)
 public class OrderedThreadPoolExecutorJmhBenchmark {
-    private static final Supplier<Integer> VALUE = () -> 1;
+  private static final Supplier<Integer> VALUE = () -> 1;
 
-    @Param({"fixed", "virtual"})
-    public String workerModel;
+  @Param({"fixed", "virtual"})
+  public String workerModel;
 
-    @Param({"linked", "array", "transfer", "synchronous"})
-    public String queueModel;
+  @Param({"linked", "array", "transfer", "synchronous"})
+  public String queueModel;
 
-    @Param({"true", "false"})
-    public boolean virtualPublisher;
+  @Param({"true", "false"})
+  public boolean virtualPublisher;
 
-    @Param({"1", "64", "256"})
-    public int batchSize;
+  @Param({"1", "64", "256"})
+  public int batchSize;
 
-    private ExecutorService workers;
-    private OrderedThreadPoolExecutor<Integer> executor;
-    private BlockingQueue<Integer> output;
-    private Thread consumer;
-    private volatile boolean stopping;
-    private final LongAdder consumed = new LongAdder();
+  private ExecutorService workers;
+  private OrderedThreadPoolExecutor<Integer> executor;
+  private BlockingQueue<Integer> output;
+  private Thread consumer;
+  private volatile boolean stopping;
+  private final LongAdder consumed = new LongAdder();
 
-    @Setup(Level.Iteration)
-    public void setup() {
-        workers = "virtual".equals(workerModel)
-                ? Executors.newVirtualThreadPerTaskExecutor()
-                : Executors.newFixedThreadPool(Math.max(2, Math.min(Runtime.getRuntime().availableProcessors(), 16)));
-        output = switch (queueModel) {
-            case "linked" -> new LinkedBlockingQueue<>();
-            case "array" -> new ArrayBlockingQueue<>(1024);
-            case "transfer" -> new LinkedTransferQueue<>();
-            case "synchronous" -> new SynchronousQueue<>();
-            default -> throw new IllegalArgumentException(queueModel);
+  @Setup(Level.Iteration)
+  public void setup() {
+    workers =
+        "virtual".equals(workerModel)
+            ? Executors.newVirtualThreadPerTaskExecutor()
+            : Executors.newFixedThreadPool(
+                Math.max(2, Math.min(Runtime.getRuntime().availableProcessors(), 16)));
+    output =
+        switch (queueModel) {
+          case "linked" -> new LinkedBlockingQueue<>();
+          case "array" -> new ArrayBlockingQueue<>(1024);
+          case "transfer" -> new LinkedTransferQueue<>();
+          case "synchronous" -> new SynchronousQueue<>();
+          default -> throw new IllegalArgumentException(queueModel);
         };
-        var options = OrderedThreadPoolExecutor.Options.defaults()
-                .withVirtualPublisher(virtualPublisher)
-                .withPublisherBatchSize(batchSize);
-        executor = new OrderedThreadPoolExecutor<>(output, workers, options);
-        stopping = false;
-        consumer = Thread.ofPlatform().daemon(true).start(() -> {
-            try {
-                while (!stopping || !output.isEmpty()) {
-                    if (output.poll(100, TimeUnit.MILLISECONDS) != null) {
+    var options =
+        OrderedThreadPoolExecutor.Options.defaults()
+            .withVirtualPublisher(virtualPublisher)
+            .withPublisherBatchSize(batchSize);
+    executor = new OrderedThreadPoolExecutor<>(output, workers, options);
+    stopping = false;
+    consumer =
+        Thread.ofPlatform()
+            .daemon(true)
+            .start(
+                () -> {
+                  try {
+                    while (!stopping || !output.isEmpty()) {
+                      if (output.poll(100, TimeUnit.MILLISECONDS) != null) {
                         consumed.increment();
+                      }
                     }
-                }
-            } catch (InterruptedException interruption) {
-                Thread.currentThread().interrupt();
-            }
-        });
-    }
+                  } catch (InterruptedException interruption) {
+                    Thread.currentThread().interrupt();
+                  }
+                });
+  }
 
-    @TearDown(Level.Iteration)
-    public void tearDown() throws Exception {
-        executor.close();
-        stopping = true;
-        consumer.join(TimeUnit.SECONDS.toMillis(10));
-        workers.close();
-    }
+  @TearDown(Level.Iteration)
+  public void tearDown() throws Exception {
+    executor.close();
+    stopping = true;
+    consumer.join(TimeUnit.SECONDS.toMillis(10));
+    workers.close();
+  }
 
-    @Benchmark
-    public long fireAndForget() {
-        return executor.executeOrdered(VALUE);
-    }
+  @Benchmark
+  public long fireAndForget() {
+    return executor.executeOrdered(VALUE);
+  }
 
-    @Benchmark
-    public CompletableFuture<Integer> future() {
-        return executor.process(VALUE);
-    }
+  @Benchmark
+  public CompletableFuture<Integer> future() {
+    return executor.process(VALUE);
+  }
 }

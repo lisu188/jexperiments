@@ -13,19 +13,19 @@ import org.openjdk.jcstress.infra.results.I_Result;
 @Outcome(expect = Expect.FORBIDDEN, desc = "Snapshot must never observe a partially replaced tree.")
 @State
 public class LoadStateSnapshotStress {
-    private final Object tree = TreeReflection.newEmptyTree();
+  private final Object tree = TreeReflection.newEmptyTree();
 
-    public LoadStateSnapshotStress() {
-        TreeReflection.loadState(tree, TreeReflection.starState(1, 100));
-    }
+  public LoadStateSnapshotStress() {
+    TreeReflection.loadState(tree, TreeReflection.starState(1, 100));
+  }
 
-    @Actor
-    public void writer() {
-        TreeReflection.loadState(tree, TreeReflection.starState(2, 200));
-    }
+  @Actor
+  public void writer() {
+    TreeReflection.loadState(tree, TreeReflection.starState(2, 200));
+  }
 
-    @Actor
-    public void reader(I_Result result) {
-        result.r1 = TreeReflection.snapshotSize(tree);
-    }
+  @Actor
+  public void reader(I_Result result) {
+    result.r1 = TreeReflection.snapshotSize(tree);
+  }
 }

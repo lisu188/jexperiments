@@ -9,23 +9,25 @@ import org.openjdk.jcstress.annotations.State;
 import org.openjdk.jcstress.infra.results.JJ_Result;
 
 @JCStressTest
-@Outcome(id = {"0, 1", "1, 0"}, expect = Expect.ACCEPTABLE)
+@Outcome(
+    id = {"0, 1", "1, 0"},
+    expect = Expect.ACCEPTABLE)
 @State
 public class RepositoryRequestIdStress {
-    private final DataRepository repository = new DataRepository();
+  private final DataRepository repository = new DataRepository();
 
-    @Actor
-    public void first(JJ_Result result) {
-        result.r1 = repository.register().id();
-    }
+  @Actor
+  public void first(JJ_Result result) {
+    result.r1 = repository.register().id();
+  }
 
-    @Actor
-    public void second(JJ_Result result) {
-        result.r2 = repository.register().id();
-    }
+  @Actor
+  public void second(JJ_Result result) {
+    result.r2 = repository.register().id();
+  }
 
-    @Arbiter
-    public void cleanup() {
-        repository.close();
-    }
+  @Arbiter
+  public void cleanup() {
+    repository.close();
+  }
 }

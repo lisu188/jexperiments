@@ -1,7 +1,6 @@
 package com.lis;
 
 import java.util.concurrent.TimeUnit;
-
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
@@ -22,32 +21,32 @@ import org.openjdk.jmh.annotations.Warmup;
 @Fork(3)
 @State(Scope.Thread)
 public class EvolutionFitnessJmhBenchmark {
-    @Param({"16", "128", "512", "2048"})
-    public int geneCount;
+  @Param({"16", "128", "512", "2048"})
+  public int geneCount;
 
-    private double[] genome;
-    private EvolutionFitness scalar;
-    private EvolutionFitness vector;
+  private double[] genome;
+  private EvolutionFitness scalar;
+  private EvolutionFitness vector;
 
-    @Setup(Level.Trial)
-    public void setup() {
-        var goal = new double[geneCount];
-        genome = new double[geneCount + 8];
-        for (int index = 0; index < geneCount; index++) {
-            goal[index] = (index & 31) / 31.0;
-            genome[4 + index] = ((index * 7) & 31) / 31.0;
-        }
-        scalar = EvolutionFitness.meanSquaredError(goal);
-        vector = EvolutionFitness.vectorMeanSquaredError(goal);
+  @Setup(Level.Trial)
+  public void setup() {
+    var goal = new double[geneCount];
+    genome = new double[geneCount + 8];
+    for (int index = 0; index < geneCount; index++) {
+      goal[index] = (index & 31) / 31.0;
+      genome[4 + index] = ((index * 7) & 31) / 31.0;
     }
+    scalar = EvolutionFitness.meanSquaredError(goal);
+    vector = EvolutionFitness.vectorMeanSquaredError(goal);
+  }
 
-    @Benchmark
-    public double scalar() {
-        return scalar.evaluate(genome, 4, geneCount);
-    }
+  @Benchmark
+  public double scalar() {
+    return scalar.evaluate(genome, 4, geneCount);
+  }
 
-    @Benchmark
-    public double vector() {
-        return vector.evaluate(genome, 4, geneCount);
-    }
+  @Benchmark
+  public double vector() {
+    return vector.evaluate(genome, 4, geneCount);
+  }
 }
