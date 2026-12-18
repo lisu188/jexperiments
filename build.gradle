@@ -986,7 +986,7 @@ project(':soapserver') {
     dependencies {
         implementation 'org.apache.tomcat.embed:tomcat-embed-core:9.0.123'
         implementation 'javax.xml.soap:javax.xml.soap-api:1.4.0'
-        runtimeOnly 'com.sun.xml.messaging.saaj:saaj-impl:1.5.3'
+        runtimeOnly 'com.sun.xml.messaging.saaj:saaj-impl:3.0.6'
     }
 }
 
