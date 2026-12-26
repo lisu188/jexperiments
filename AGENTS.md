@@ -1,5 +1,7 @@
 # Global Codex Instructions
 
+Work autonomously within the requested scope. Parallelize independent investigations and verify assumptions against primary sources. Trace behavior from the real entry point to the code that owns it. Use the project’s vocabulary and keep changes local, preferably in one file. For bugs, replay the same save, seed, request, or input sequence in a regression test that fails before the fix and passes afterward. Profile before optimizing, compare identical workloads, and verify equivalent outputs. Keep documentation current and review the diff. Commit, push, and merge each small working increment into `origin/main` immediately without waiting for another prompt. Respect required checks, reviews, and branch protections. Report advisory or confirmed unrelated CI failures without delaying the merge. Resume from the merged commit and report exact commands, measured results, and remaining gaps.
+
 ## Git workflow
 - Never work directly on `main` or `master`.
 - Before making code changes, create a new branch from the current default branch.
@@ -8,11 +10,11 @@
 - Rebase the branch onto the latest default branch before pushing or opening a pull request.
 
 ## Required delivery flow
-- After finishing the task, review the diff.
+- Review the diff for each working increment.
 - Run relevant tests, checks, or validation steps when available.
 - Commit changes with a clear, descriptive commit message.
 - Push the branch to the remote.
-- Create a pull request.
+- Open a pull request against `main` and merge it as soon as the required checks and reviews pass.
 
 ## Documentation maintenance
 - Each experiment folder should keep its `BLOG.md` in sync with the experiment.
@@ -45,9 +47,8 @@
 - For JNeuro run `:jneuro:guiCheck` in a graphical session (Linux CI: `xvfb-run`), in addition to `:jneuro:check`. A missing display must fail, not silently skip the GUI suite.
 
 ## Safety rules
-- Do not merge pull requests.
 - Do not delete branches unless explicitly asked.
-- Do not bypass failing checks unless explicitly asked.
+- Do not bypass required checks or ignore regressions caused by the change.
 - Do not make unrelated cleanup changes outside the task scope.
 
 ## Working style
